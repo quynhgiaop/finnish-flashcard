@@ -1,0 +1,5 @@
+fastapi
+uvicorn
+piper-tts
+beautifulsoup4
+httpx

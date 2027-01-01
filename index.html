@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suomen Tuutori</title>
+<style>
+  :root { --ink: #101828; --soft: #667085; --line: #e6e8ef; --blue: #1d4ed8; --tint: #eef3ff; }
+  body { font: 16px/1.55 Inter, system-ui, sans-serif; margin: 0; color: var(--ink); background: #f7f8fb; }
+  main { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; max-width: 76rem; margin: auto; padding: 1.5rem; }
+  h1 { font-size: 1.15rem; margin: 0 0 1rem; } h2 { margin: 0; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.1; letter-spacing: -.02em; }
+  h3 { margin: 1.6rem 0 .5rem; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--soft); }
+  aside h3 { margin-top: 1.5rem; }
+  textarea, input { width: 100%; box-sizing: border-box; font: inherit; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+  button { font: inherit; cursor: pointer; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 99px; padding: .3rem .9rem; }
+  button:hover { border-color: var(--blue); } a { color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  button.primary { width: 100%; background: var(--blue); color: #fff; border-color: var(--blue); padding: .55rem; margin: .5rem 0; font-weight: 600; }
+  button.play { flex: none; width: 2.1rem; height: 2.1rem; padding: 0; background: var(--tint); border-color: transparent; font-size: .9rem; }
+  #card { min-width: 0; } .muted { color: var(--soft); }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 8px 30px #1018280a; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; align-items: center; }
+  .hero .text { padding: 2rem; align-self: center; }
+  .title { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; } .title .play { width: 3rem; height: 3rem; font-size: 1.3rem; }
+  .meaning { font-size: 1.35rem; line-height: 1.45; margin: 1rem 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; } .chips > div { border: 0; background: #f2f4f7; border-radius: 10px; padding: .25rem .7rem; font-size: .88rem; margin: 0; }
+  figure { margin: 0; padding: 1rem 1rem 1rem 0; text-align: center; }
+  figure img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  figure .tools { display: flex; justify-content: center; gap: .4rem; font-size: .8rem; margin-top: .5rem; }
+  figure .credit { font-size: .68rem; color: var(--soft); margin-top: .3rem; }
+  .tabs { display: flex; flex-wrap: wrap; gap: .3rem; margin: 1.5rem 0 .8rem; }
+  .tabs button { border-color: transparent; background: transparent; color: var(--soft); font-weight: 600; }
+  .tabs button[aria-selected=true] { background: var(--ink); color: #fff; }
+  .tabpanel { padding: .6rem 1.6rem 1.4rem; } .tabpanel h3:first-child { margin-top: .8rem; }
+  .item { padding: .7rem 0; border-bottom: 1px solid var(--line); } .item:last-child, .hero .text > .item { border-bottom: 0; }
+  .row { display: flex; gap: .8rem; align-items: flex-start; } .fi { font-size: 1.12rem; font-weight: 600; }
+  .badge { font-size: .68rem; border-radius: 99px; padding: .05rem .5rem; margin-left: .4rem; white-space: nowrap; vertical-align: middle; text-decoration: none; }
+  .src { background: #e7f6ec; color: #12602d; } .ai { background: #fff3d6; color: #7a4d00; } .you { background: var(--tint); color: #1e3a8a; }
+  .flag { border-left: 3px solid #c4320a; padding-left: .7rem; background: #fff5f1; border-radius: 6px; }
+  .why { color: #a02908; font-size: .85rem; }
+  .foot { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-top: 1rem; font-size: .88rem; }
+  .scroll { overflow-x: auto; } table { border-collapse: collapse; font-size: .85rem; margin-bottom: 1rem; width: 100%; }
+  td, th { border-bottom: 1px solid var(--line); padding: .3rem .6rem; text-align: left; } th { color: var(--soft); font-weight: 600; }
+  #history h4 { display: flex; justify-content: space-between; margin: 1rem 0 .5rem; color: var(--soft); font-size: .85rem; }
+  .day { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .day button[aria-current] { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .modes { display: flex; gap: .3rem; margin-bottom: 1rem; } .modes button { flex: 1; font-weight: 600; }
+  .modes button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+  select { font: inherit; padding: .3rem .6rem; border-radius: 10px; border: 1px solid var(--line); background: #fff; }
+  .exercise { margin-bottom: 1rem; } .english { font-size: 1.25rem; margin: .2rem 0 .8rem; }
+  button.check { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+  .score { font-size: 1.2rem; }
+  [contenteditable=true] { outline: 1px dashed var(--blue); }
+  @media (max-width: 62rem) { .hero { grid-template-columns: 1fr; } figure { padding: 0 1rem 1rem; max-width: 17rem; } }
+  @media (max-width: 48rem) { main { grid-template-columns: 1fr; } }
+</style>
+<main>
+  <aside>
+    <h1>Suomen Tuutori</h1>
+    <div class="modes"><button type="button" id="learn-tab" aria-pressed="true">Learn</button>
+      <button type="button" id="practise-tab" aria-pressed="false">Practise</button></div>
+    <form id="add">
+      <textarea id="words" rows="4" placeholder="New words, one per line" aria-label="New words"></textarea>
+      <button class="primary">Add words</button>
+    </form>
+    <div id="status" role="status"></div>
+    <h3>My words</h3>
+    <input id="search" placeholder="Search Finnish or English" aria-label="Search">
+    <div id="history"></div>
+  </aside>
+  <section id="card"><p class="muted">Type a new word to get its card.</p></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let words = [], card = null, editing = false;
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k.startsWith("on") ? node[k] = v : node.setAttribute(k, v);
+  node.append(...kids.filter(k => k != null && k !== false));
+  return node;
+}
+
+async function api(url, options = {}) {
+  const r = await fetch(url, options);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong.");
+  return data;
+}
+const send = (url, body, method = "POST") =>
+  api(url, {method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+const path = () => "/api/words/" + encodeURIComponent(card.word);
+
+const player = new Audio();
+function speak(text) {
+  player.src = "/api/audio?text=" + encodeURIComponent(text);
+  player.play().catch(() => {});
+}
+const play = text => el("button", {type: "button", class: "play", onclick: () => speak(text), title: "Listen", "aria-label": "Listen: " + text}, "🔊");
+const badge = (kind, text, href) => href
+  ? el("a", {class: "badge " + kind, href, target: "_blank", rel: "noreferrer"}, text)
+  : el("span", {class: "badge " + kind}, text);
+const label = (id, sourced, href) => (card.edited || []).includes(id) ? badge("you", "Edited by you")
+  : sourced ? badge("src", "Sourced", href) : null;
+const field = (p, text, tag = "span") => el(tag, {"data-path": p, contenteditable: editing}, text);
+
+function item(id, ...kids) {
+  const doubt = card.flags[id];
+  return el("div", {class: doubt ? "item flag" : "item"}, ...kids,
+    doubt && el("div", {class: "why"}, "⚠ The checker doubts this: " + doubt));
+}
+
+function table(rows) {
+  return el("div", {class: "scroll"}, el("table", {}, ...rows.map(row => el("tr", {},
+    ...row.map(c => el(c.h ? "th" : "td", {colspan: c.c, rowspan: c.r}, c.t))))));
+}
+
+function line(id, fi, ...rest) {
+  return item(id, el("div", {class: "row"}, play(fi), el("div", {}, ...rest)));
+}
+
+function pairs(title, key, sourcedKey) {
+  if (!card[key].length) return [];
+  const wk = card.wiktionary.url;
+  return [el("h3", {}, title), ...card[key].map((x, i) => line(`${key}.${i}`, x.fi,
+    field(`${key}.${i}.fi`, x.fi, "span"), " — ", field(`${key}.${i}.en`, x.en),
+    label(`${key}.${i}`, sourcedKey && x.sourced, wk)))];
+}
+
+let tab = "Examples";
+function tabs(panels) {
+  const buttons = [], boxes = [];
+  const pick = name => {
+    tab = name;
+    buttons.forEach(b => b.setAttribute("aria-selected", b.dataset.name === name));
+    boxes.forEach(b => b.hidden = b.dataset.name !== name);
+  };
+  for (const [name, kids] of panels) {
+    const box = el("div", {class: "panel tabpanel", role: "tabpanel", "data-name": name}, ...kids.filter(Boolean));
+    const doubts = box.querySelectorAll(".flag").length;  // warnings stay visible from other tabs
+    buttons.push(el("button", {role: "tab", "data-name": name, onclick: () => pick(name)},
+      name + (doubts ? ` ⚠ ${doubts}` : "")));
+    boxes.push(box);
+  }
+  pick(tab);
+  return [el("div", {class: "tabs", role: "tablist"}, ...buttons), ...boxes];
+}
+
+function show(c) {
+  mode(false);
+  if (!card || card.word !== c.word) tab = "Examples";
+  card = c;
+  list();
+  const wk = c.wiktionary, pic = c.picture;
+  const upload = el("input", {type: "file", accept: "image/jpeg,image/png,image/gif,image/webp", hidden: ""});
+  upload.onchange = () => upload.files[0] && run("Saving picture…", async () => show(await api(path() + "/picture",
+    {method: "PUT", headers: {"Content-Type": upload.files[0].type}, body: upload.files[0]})));
+
+  const hidden = el("div", {hidden: ""}, ...c.extra_examples.map((x, i) => line(`extra_examples.${i}`, x.fi,
+    field(`extra_examples.${i}.fi`, x.fi, "div"), field(`extra_examples.${i}.en`, x.en), label(`extra_examples.${i}`))));
+
+  const examples = [
+    el("h3", {}, "By native speakers"),
+    ...c.sentences.map((s, i) => line(`sentences.${i}`, s.fi,
+      el("div", {class: "fi"}, s.fi), field(`sentences.${i}.en`, s.en),
+      badge("src", s.author || "Tatoeba", "https://tatoeba.org/en/sentences/show/" + s.id))),
+    !c.sentences.length && el("p", {class: "muted"}, "No suitable native sentence was found."),
+    c.extra_examples.length > 0 && el("p", {},
+      el("button", {onclick: () => { hidden.hidden = !hidden.hidden; }}, "Show / hide AI-written sentences")),
+    hidden];
+
+  const usage = [
+    c.rections.length > 0 && el("h3", {}, "Rections (rektio)"),
+    ...c.rections.map((x, i) => {
+      const example = el("div", {hidden: ""}, play(x.example_fi), " ",
+        field(`rections.${i}.example_fi`, x.example_fi, "i"), " — ", field(`rections.${i}.example_en`, x.example_en));
+      return item(`rections.${i}`, field(`rections.${i}.pattern`, x.pattern, "b"), label(`rections.${i}`), el("br"),
+        field(`rections.${i}.explanation`, x.explanation), " ",
+        el("button", {onclick: () => { example.hidden = !example.hidden; }}, "Example"), example);
+    }),
+    ...pairs("Common phrases", "phrases"),
+    c.spoken.length > 0 && el("h3", {}, "Spoken and standard"),
+    ...c.spoken.map((x, i) => line(`spoken.${i}`, x.spoken, field(`spoken.${i}.spoken`, x.spoken, "b"),
+      " (standard: ", field(`spoken.${i}.standard`, x.standard), ") — ", field(`spoken.${i}.en`, x.en), label(`spoken.${i}`)))];
+  if (!usage.some(Boolean)) usage.push(el("p", {class: "muted"}, "Nothing listed for this word."));
+
+  const related = [...pairs("Word family", "family", true), ...pairs("Synonyms", "synonyms", true)];
+  if (!related.length) related.push(el("p", {class: "muted"}, "Nothing listed for this word."));
+
+  const forms = [
+    el("h3", {}, "Inflection (taivutus)", wk.tables.length > 0 && badge("src", "Sourced", wk.url)),
+    ...wk.tables.map(table),
+    !wk.tables.length && el("p", {class: "muted"}, "Wiktionary has no inflection table for this word, so none is shown.")];
+
+  $("#card").replaceChildren(
+    el("div", {class: "panel hero"},
+      el("div", {class: "text"},
+        el("div", {class: "title"}, el("h2", {lang: "fi"}, c.word), play(c.word)),
+        item("meaning", el("div", {class: "meaning"}, field("meaning", c.meaning), label("meaning"))),
+        el("div", {class: "chips"},
+          el("div", {}, c.word_class, label("word_class", c.word_class_sourced, wk.url)),
+          !["not a verb", ""].includes(c.transitivity) && item("transitivity", c.transitivity === "both" ? "transitive and intransitive" : c.transitivity,
+            label("transitivity")),
+          c.gradation && item("gradation", "gradation: ", field("gradation", c.gradation), label("gradation")))),
+      el("figure", {},
+        pic ? el("img", {src: "/images/" + pic.file, alt: c.meaning}) : el("div", {style: "font-size:7rem"}, c.emoji),
+        el("div", {class: "tools"},
+          el("button", {onclick: () => run("Finding a picture…", async () => show(await send(path() + "/picture", {})))}, "Another picture"),
+          el("button", {onclick: () => upload.click()}, "Use my own"), upload),
+        pic && el("div", {class: "credit"}, "Picture: " + pic.credit + " ",
+          pic.page && el("a", {href: pic.page, target: "_blank", rel: "noreferrer"}, "source")))),
+    ...tabs([["Examples", examples], ["Usage", usage], ["Related", related], ["Forms", forms]]),
+    el("div", {class: "foot"},
+      el("button", {onclick: toggleEdit}, editing ? "Save changes" : "Edit"),
+      el("button", {onclick: () => run("Checking again…", async () => show(await send(path() + "/recheck", {})))}, "Report a doubt"),
+      el("a", {href: wk.url, target: "_blank", rel: "noreferrer"}, "Wiktionary"),
+      el("a", {href: "https://www.kielitoimistonsanakirja.fi/#/" + encodeURIComponent(c.word), target: "_blank", rel: "noreferrer"},
+        "Kielitoimiston sanakirja"),
+      el("span", {class: "muted"}, "Saved " + c.day + ". A checked card can still contain mistakes.")));
+}
+
+const originals = new Map();
+function toggleEdit() {
+  const fields = [...document.querySelectorAll("[data-path]")];
+  if (!editing) {
+    editing = true;
+    fields.forEach(f => originals.set(f.dataset.path, f.textContent));
+    return show(card);
+  }
+  const edits = fields.filter(f => f.textContent !== originals.get(f.dataset.path))
+    .map(f => ({path: f.dataset.path, value: f.textContent}));
+  run("Saving…", async () => {
+    const saved = edits.length ? await send(path() + "/edit", edits) : card;
+    editing = false;
+    show(saved);
+    await refresh();
+  });
+}
+
+// ---- Practise: translate into Finnish and get it corrected ----
+async function practise(day = "") {
+  card = null;
+  editing = false;
+  mode(true);
+  list();
+  await run("Opening practice…", async () => {
+    let data = await api("/api/practice?day=" + encodeURIComponent(day));
+    if (data.items.some(w => w.id === null)) {
+      say("Writing your sentences…");
+      data = await send("/api/practice/start", {day: data.day});
+    }
+    showPractice(data);
+  });
+}
+
+function mode(practising) {
+  $("#learn-tab").setAttribute("aria-pressed", !practising);
+  $("#practise-tab").setAttribute("aria-pressed", practising);
+}
+
+function feedback(r) {
+  return el("div", {class: "feedback"},
+    el("p", {}, el("b", {class: "score"}, r.score + "/10"), " " + r.verdict,
+      !r.used_word && el("span", {class: "why"}, " The practice word is missing or not used correctly.")),
+    el("h3", {}, "Your sentence, corrected"),
+    el("div", {class: "row"}, play(r.corrected), el("div", {class: "fi", lang: "fi"}, r.corrected)),
+    r.natural !== r.corrected && el("h3", {}, "How a Finn might say it"),
+    r.natural !== r.corrected && el("div", {class: "row"}, play(r.natural), el("div", {class: "fi", lang: "fi"}, r.natural)),
+    r.mistakes.length > 0 && el("h3", {}, "Mistakes"),
+    ...r.mistakes.map(m => el("div", {class: "item"}, el("s", {}, m.yours), " → ", el("b", {}, m.fixed),
+      el("div", {class: "muted"}, m.why))));
+}
+
+function exercise(w, day, number) {
+  const box = el("textarea", {rows: 2, lang: "fi", spellcheck: "false", autocomplete: "off",
+    placeholder: "Write it in Finnish", "aria-label": "Your Finnish translation of sentence " + number});
+  box.value = w.answer || "";
+  const out = el("div", {}, w.result && feedback(w.result));
+  const note = el("div", {class: "why", role: "status"});
+  const letter = ch => el("button", {type: "button", onclick: () => {
+    box.setRangeText(ch, box.selectionStart, box.selectionEnd, "end");
+    box.focus();
+  }}, ch);
+  const check = el("button", {type: "button", class: "check"}, "Check");
+  check.onclick = async () => {
+    check.disabled = true;
+    note.textContent = "Checking…";
+    try {
+      out.replaceChildren(feedback(await send(`/api/practice/${w.id}/grade`, {answer: box.value})));
+      note.textContent = "";
+    } catch (e) { note.textContent = e.message; }
+    check.disabled = false;
+  };
+  const another = el("button", {type: "button"}, "New sentence");
+  another.onclick = async () => {
+    another.disabled = true;
+    note.textContent = "Writing a new sentence…";
+    try {
+      const data = await send("/api/practice/new", {day, word: w.word});
+      // Replace only this exercise, so text typed in the others is kept.
+      section.replaceWith(exercise(data.items.find(i => i.word === w.word), day, number));
+    } catch (e) { note.textContent = e.message; another.disabled = false; }
+  };
+  const section = el("div", {class: "panel tabpanel exercise"},
+    el("h3", {}, `${number}. Use “${w.word}”`),
+    el("p", {class: "english"}, w.english || "No sentence yet. Press New sentence."),
+    box,
+    el("div", {class: "foot"}, w.id !== null && check, another, letter("ä"), letter("ö")),
+    note, out);
+  return section;
+}
+
+function showPractice(data) {
+  const select = el("select", {"aria-label": "Day to practise"},
+    ...data.days.map(d => el("option", {value: d}, dayName(d))));
+  select.value = data.day;
+  select.onchange = () => practise(select.value);
+  $("#card").replaceChildren(
+    el("div", {class: "title"}, el("h2", {}, "Practise"), data.days.length > 0 && select),
+    el("p", {class: "muted"}, data.items.length
+      ? "B2–C1 sentences for the words of that day. Corrections come from Claude and can be wrong."
+      : "Add some words first, then come back to practise them."),
+    ...data.items.map((w, i) => exercise(w, data.day, i + 1)));
+}
+$("#learn-tab").onclick = () => {
+  mode(false);
+  if (words.length) open(words[0].word);
+};
+$("#practise-tab").onclick = () => practise();
+
+function say(text) { $("#status").replaceChildren(text); }
+async function run(message, job) {
+  say(message);
+  try { await job(); say(""); } catch (e) { say(e.message); }
+}
+
+async function open(word) {
+  editing = false;
+  await run("Opening…", async () => show(await api("/api/words/" + encodeURIComponent(word))));
+}
+
+// Resolves with true (use the dictionary form), false (keep what was typed).
+function confirmLemma(typed, lemma) {
+  return new Promise(done => $("#status").replaceChildren(
+    `“${typed}” looks like a form of “${lemma}”. `,
+    el("button", {onclick: () => done(true)}, "Add " + lemma), " ",
+    el("button", {onclick: () => done(false)}, "Keep " + typed)));
+}
+
+$("#add").onsubmit = async e => {
+  e.preventDefault();
+  const button = e.target.querySelector("button");
+  const queue = $("#words").value.split("\n").map(w => w.trim()).filter(Boolean);
+  const failed = [], messages = [];
+  button.disabled = true;
+  for (const [i, typed] of queue.entries()) {
+    const wait = w => say(`Building “${w}” (${i + 1} of ${queue.length}). This can take a minute…`);
+    try {
+      wait(typed);
+      let result = await send("/api/words", {word: typed});
+      if (result.confirm) {
+        const lemma = result.confirm;
+        const use = await confirmLemma(typed, lemma);
+        wait(use ? lemma : typed);
+        result = await send("/api/words", {word: use ? lemma : typed, confirmed: true});
+      }
+      editing = false;
+      show(result.card);
+      speak(result.card.word);
+      if (result.already) messages.push(`“${result.card.word}” was already saved on ${result.card.day}.`);
+      await refresh();
+    } catch (err) {
+      failed.push(typed);
+      messages.push(`${typed}: ${err.message}`);
+    }
+  }
+  $("#words").value = failed.join("\n");
+  say(messages.join(" "));
+  button.disabled = false;
+};
+
+function dayName(day) {
+  const date = new Date(day + "T00:00"), today = new Date().setHours(0, 0, 0, 0);
+  const ago = Math.round((today - date) / 86400000);
+  return ago === 0 ? "Today" : ago === 1 ? "Yesterday"
+    : date.toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
+}
+
+// Only the words are listed; the search still matches their English meaning.
+function list() {
+  const q = $("#search").value.toLowerCase(), days = new Map();
+  for (const w of words) {
+    if (!(w.word + " " + w.meaning).toLowerCase().includes(q)) continue;
+    if (!days.has(w.day)) days.set(w.day, []);
+    days.get(w.day).push(w.word);
+  }
+  $("#history").replaceChildren(...[...days].flatMap(([day, found]) => [
+    el("h4", {}, el("span", {}, dayName(day)), el("span", {}, String(found.length))),
+    el("div", {class: "day"}, ...found.map(word => {
+      const chip = el("button", {type: "button", onclick: () => open(word)}, word);
+      if (card && card.word === word) chip.setAttribute("aria-current", "true");
+      return chip;
+    }))]));
+  if (!days.size) $("#history").append(el("p", {class: "muted"}, words.length ? "No match." : "No words yet."));
+}
+async function refresh() { words = await api("/api/words"); list(); }
+$("#search").oninput = list;
+refresh();
+if (location.hash.length > 1) open(decodeURIComponent(location.hash.slice(1)));
+</script>
+</html>
